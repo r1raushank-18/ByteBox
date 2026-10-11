@@ -56,6 +56,18 @@
 .modal-head h2{margin:0}
 .icon-btn{background:transparent;border:1px solid var(--line);width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#999}
 .app-shell .icon-btn{border-color:#3a3b40;color:#aaa}
+.img-preview{margin:12px 0 4px}
+.img-preview img{display:block;width:100%;max-width:220px;height:120px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#f3f1ec}
+.app-shell .img-preview img{border-color:#2b2d31;background:#111214}
+.img-warn{display:block;color:#b3372a;font-size:11px;margin-top:7px}
+.app-shell .img-warn{color:#f29b8b}
+.sales-date-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.date-picker{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:12px;color:#555;cursor:pointer}
+.app-shell .date-picker{background:#1a1b1f;border-color:#3a3b40;color:#d6d2c7}
+.date-picker input{border:0;outline:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer;color-scheme:dark}
+.sales-status-filters{margin-bottom:16px}
+.download-btn{display:inline-flex;align-items:center;gap:6px;background:var(--orange)!important;color:#fff!important;border-color:var(--orange)!important}
+.download-btn:hover{filter:brightness(1.05)}
 @media(max-width:800px){
   .owner-tabs{overflow-x:auto}
   .sales-row{grid-template-columns:70px 1fr auto;row-gap:4px}

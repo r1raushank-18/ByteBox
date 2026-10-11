@@ -2,13 +2,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import ReturnDocument
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
-import os, uuid, secrets, bcrypt, jwt, logging
+import os, uuid, secrets, bcrypt, jwt, logging, io, csv
 
 client = AsyncIOMotorClient(os.environ["MONGO_URL"])
 db = client[os.environ["DB_NAME"]]
@@ -147,7 +148,39 @@ async def edit_menu(item_id:str,data:MenuInput,user=Depends(admin)):
 async def delete_menu(item_id:str,user=Depends(admin)):
     await db.menu_items.delete_one({"id":item_id}); return {"ok":True}
 @api.get("/admin/orders")
-async def admin_orders(user=Depends(admin)): return [clean(x) async for x in db.orders.find({}, {"_id":0}).sort("created_at",-1).limit(100)]
+async def admin_orders(date: Optional[str] = None, user=Depends(admin)):
+    # Default to today's orders (UTC date). Pass date=YYYY-MM-DD or 'all' for the entire history.
+    query = {}
+    if date != "all":
+        day = date or datetime.now(timezone.utc).date().isoformat()
+        try:
+            datetime.strptime(day, "%Y-%m-%d")
+        except ValueError:
+            raise HTTPException(400, "Invalid date, expected YYYY-MM-DD")
+        query = {"created_at": {"$gte": day, "$lt": day + "~"}}
+    return [clean(x) async for x in db.orders.find(query, {"_id":0}).sort("created_at",-1).limit(500)]
+
+@api.get("/admin/orders/export")
+async def export_orders(date: Optional[str] = None, user=Depends(admin)):
+    query = {}
+    label = "all"
+    if date != "all":
+        label = date or datetime.now(timezone.utc).date().isoformat()
+        try:
+            datetime.strptime(label, "%Y-%m-%d")
+        except ValueError:
+            raise HTTPException(400, "Invalid date, expected YYYY-MM-DD")
+        query = {"created_at": {"$gte": label, "$lt": label + "~"}}
+    rows = await db.orders.find(query, {"_id": 0}).sort("created_at", 1).to_list(5000)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Token", "Customer", "Reference", "Status", "Payment", "Items", "Subtotal", "Total", "Placed At", "Cancellation Reason"])
+    for o in rows:
+        items = "; ".join(f"{it['quantity']}x {it['item_name_snapshot']} @ ₹{it['unit_price']}" for it in o.get("items", []))
+        w.writerow([o.get("token_number",""), o.get("customer_name",""), o.get("customer_reference") or "", o.get("status",""), o.get("payment_method",""), items, o.get("subtotal",0), o.get("total_amount",0), o.get("created_at",""), o.get("cancellation_reason") or ""])
+    buf.seek(0)
+    filename = f"bytebox-orders-{label}.csv"
+    return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 @api.get("/")
 async def root(): return {"message":"BYTE BOX API ready"}

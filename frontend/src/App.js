@@ -1,8 +1,9 @@
-import {useEffect,useMemo,useState} from "react";import {BrowserRouter,useNavigate,useParams,Link,Routes,Route} from "react-router-dom";import axios from "axios";import {Search,ShoppingBag,Plus,Minus,ArrowRight,ChefHat,LogOut,RefreshCw,CheckCircle2,Clock3,ShieldCheck,Trash2,Edit3,X,Package,TrendingUp,UtensilsCrossed} from "lucide-react";import "@/App.css";
+import {useEffect,useMemo,useState} from "react";import {BrowserRouter,useNavigate,useParams,Link,Routes,Route} from "react-router-dom";import axios from "axios";import {Search,ShoppingBag,Plus,Minus,ArrowRight,ChefHat,LogOut,RefreshCw,CheckCircle2,Clock3,ShieldCheck,Trash2,Edit3,X,Package,TrendingUp,UtensilsCrossed,Download,Calendar} from "lucide-react";import "@/App.css";
 const API=`${process.env.REACT_APP_BACKEND_URL}/api`;const api=axios.create({baseURL:API,withCredentials:true});
 const imgFallback="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80";
 const CATEGORIES=["Meals & Combos","Snacks & Fast Food","Healthy Bites","Beverages","Desserts"];
 const roleHome=(user)=>user?.role==="admin"?"/owner":"/staff";
+const todayISO=()=>new Date().toISOString().slice(0,10);
 function Logo({dark=false}){return <Link data-testid="brand-logo" to="/" className={`logo ${dark?"logo-dark":""}`}><span className="logo-mark">B</span><span>BYTE BOX<small>GNIOT CAMPUS CANTEEN</small></span></Link>}
 function Shell({children,dark=false}){return <div className={dark?"staff-shell":"app-shell"}>{children}</div>}
 function NavigateTo({path}){const nav=useNavigate();useEffect(()=>nav(path,{replace:true}),[nav,path]);return <div className="loading">Redirecting...</div>}
@@ -87,18 +88,25 @@ function Owner({user,setUser}){
   const [editing,setEditing]=useState(null);
   const [filter,setFilter]=useState("All");
   const [query,setQuery]=useState("");
+  const [date,setDate]=useState(todayISO());
   const [busy,setBusy]=useState(false);
+  const [editImgOk,setEditImgOk]=useState(true);
+  const [formImgOk,setFormImgOk]=useState(true);
   const nav=useNavigate();
-  const load=()=>Promise.all([api.get("/admin/summary"),api.get("/admin/orders"),api.get("/admin/menu")]).then(([a,b,c])=>{setStats(a.data);setOrders(b.data);setItems(c.data)}).catch(()=>{});
-  useEffect(()=>{load();const t=setInterval(load,10000);return()=>clearInterval(t)},[]);
+  const loadOrders=(d=date)=>api.get(`/admin/orders?date=${encodeURIComponent(d)}`).then(r=>setOrders(r.data)).catch(()=>{});
+  const loadRest=()=>Promise.all([api.get("/admin/summary"),api.get("/admin/menu")]).then(([a,c])=>{setStats(a.data);setItems(c.data)}).catch(()=>{});
+  useEffect(()=>{loadRest();loadOrders(date);const t=setInterval(()=>{loadRest();loadOrders(date)},10000);return()=>clearInterval(t)},[date]);
   const logout=async()=>{await api.post("/auth/logout");setUser(null);nav("/")};
-  const toggle=async x=>{await api.put(`/admin/menu/${x.id}`,{...x,is_available:!x.is_available});load()};
-  const del=async x=>{if(!window.confirm(`Delete "${x.name}" from the menu?`))return;await api.delete(`/admin/menu/${x.id}`);load()};
-  const addItem=async e=>{e.preventDefault();setBusy(true);try{await api.post("/admin/menu",{...form,price:Number(form.price),image_url:form.image_url||imgFallback});setForm(emptyMenuForm);load()}finally{setBusy(false)}};
-  const saveEdit=async e=>{e.preventDefault();setBusy(true);try{await api.put(`/admin/menu/${editing.id}`,{...editing,price:Number(editing.price),image_url:editing.image_url||imgFallback});setEditing(null);load()}finally{setBusy(false)}};
+  const toggle=async x=>{await api.put(`/admin/menu/${x.id}`,{...x,is_available:!x.is_available});loadRest()};
+  const del=async x=>{if(!window.confirm(`Delete "${x.name}" from the menu?`))return;await api.delete(`/admin/menu/${x.id}`);loadRest()};
+  const addItem=async e=>{e.preventDefault();setBusy(true);try{await api.post("/admin/menu",{...form,price:Number(form.price),image_url:(form.image_url||imgFallback).trim()});setForm(emptyMenuForm);setFormImgOk(true);loadRest()}finally{setBusy(false)}};
+  const openEdit=(x)=>{setEditing({...x});setEditImgOk(true)};
+  const saveEdit=async e=>{e.preventDefault();setBusy(true);try{await api.put(`/admin/menu/${editing.id}`,{...editing,price:Number(editing.price),image_url:(editing.image_url||imgFallback).trim()});setEditing(null);loadRest()}finally{setBusy(false)}};
+  const download=()=>{const url=`${API}/admin/orders/export?date=${encodeURIComponent(date)}`;const a=document.createElement("a");a.href=url;a.download=`bytebox-orders-${date}.csv`;document.body.appendChild(a);a.click();a.remove()};
   const popular=useMemo(()=>{const m=new Map();orders.forEach(o=>(o.items||[]).forEach(it=>m.set(it.item_name_snapshot,(m.get(it.item_name_snapshot)||0)+it.quantity)));return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5)},[orders]);
   const filteredOrders=orders.filter(o=>(filter==="All"||o.status===filter)&&(!query||o.token_number.toLowerCase().includes(query.toLowerCase())||(o.customer_name||"").toLowerCase().includes(query.toLowerCase())));
   const metrics=[["Orders today",stats?.total_orders||0,"Placed today"],["Active",stats?.active_orders||0,"Preparing + ready"],["Completed",stats?.completed_orders||0,"Served today"],["Today's value",`₹${stats?.order_value||0}`,"Cash at counter"]];
+  const isToday=date===todayISO();
   return <Shell>
     <header className="topbar"><Logo/><div className="admin-actions">
       <span data-testid="owner-user">{user?.name}</span>
@@ -115,14 +123,19 @@ function Owner({user,setUser}){
       </div>
 
       {tab==="sales"&&<section className="owner-panel">
-        <div className="section-heading"><div><p className="eyebrow">RECENT ACTIVITY</p><h2>Every order, in one place</h2></div><span data-testid="sales-count">{filteredOrders.length} orders</span></div>
+        <div className="section-heading"><div><p className="eyebrow">RECENT ACTIVITY</p><h2>{isToday?"Today's orders":`Orders on ${date}`}</h2></div><span data-testid="sales-count">{filteredOrders.length} orders</span></div>
         <div className="sales-tools">
           <div className="search-box"><Search size={16}/><input data-testid="sales-search" placeholder="Search by token or customer..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
-          <div className="chips">{["All","Preparing","Ready for Pickup","Completed","Cancelled"].map(x=><button data-testid={`filter-${x.toLowerCase().replaceAll(" ","-")}`} className={filter===x?"chip active":"chip"} onClick={()=>setFilter(x)} key={x}>{x}</button>)}</div>
+          <div className="sales-date-tools">
+            <label className="date-picker" title="Pick a day"><Calendar size={14}/><input data-testid="sales-date" type="date" value={date} max={todayISO()} onChange={e=>setDate(e.target.value||todayISO())}/></label>
+            {!isToday&&<button data-testid="sales-today" className="chip" onClick={()=>setDate(todayISO())}>Jump to today</button>}
+            <button data-testid="sales-download" className="chip download-btn" onClick={download}><Download size={14}/> Download CSV</button>
+          </div>
         </div>
+        <div className="chips sales-status-filters">{["All","Preparing","Ready for Pickup","Completed","Cancelled"].map(x=><button data-testid={`filter-${x.toLowerCase().replaceAll(" ","-")}`} className={filter===x?"chip active":"chip"} onClick={()=>setFilter(x)} key={x}>{x}</button>)}</div>
         <div className="sales-table" data-testid="sales-table">
           <div className="sales-row sales-head"><span>Token</span><span>Customer</span><span>Items</span><span>Total</span><span>Status</span><span>Placed</span></div>
-          {!filteredOrders.length&&<div className="empty" data-testid="empty-sales"><Package size={30}/><h3>No orders yet</h3><p className="muted">Orders appear here the moment a student places one.</p></div>}
+          {!filteredOrders.length&&<div className="empty" data-testid="empty-sales"><Package size={30}/><h3>No orders for this day</h3><p className="muted">Pick another date or wait for a student to place one.</p></div>}
           {filteredOrders.map(o=><div data-testid={`sales-row-${o.id}`} className="sales-row" key={o.id}>
             <b>{o.token_number}</b>
             <span>{o.customer_name}{o.customer_reference?<small> · {o.customer_reference}</small>:null}</span>
@@ -132,7 +145,7 @@ function Owner({user,setUser}){
             <small>{new Date(o.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"})}</small>
           </div>)}
         </div>
-        {popular.length>0&&<div className="popular-block"><p className="eyebrow">BESTSELLERS BY QUANTITY</p>
+        {popular.length>0&&<div className="popular-block"><p className="eyebrow">BESTSELLERS {isToday?"TODAY":`ON ${date}`}</p>
           <div className="popular-grid">{popular.map(([n,c])=><div data-testid={`popular-${n.toLowerCase().replaceAll(" ","-")}`} key={n} className="popular-item"><b>{n}</b><span>{c} served</span></div>)}</div>
         </div>}
       </section>}
@@ -145,17 +158,18 @@ function Owner({user,setUser}){
             <label>Name<input data-testid="menu-name-input" required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="e.g. Veg Momos"/></label>
             <label>Description<input data-testid="menu-description-input" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Short description"/></label>
             <label>Price (₹)<input data-testid="menu-price-input" type="number" min="1" step="1" required value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label>
-            <label>Image URL<input data-testid="menu-image_url-input" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})} placeholder="https://..."/></label>
+            <label>Image URL<input data-testid="menu-image_url-input" value={form.image_url} onChange={e=>{setForm({...form,image_url:e.target.value});setFormImgOk(true)}} placeholder="https://..."/></label>
+            <div className="img-preview" data-testid="add-image-preview"><img src={form.image_url||imgFallback} alt="preview" onLoad={()=>setFormImgOk(true)} onError={()=>setFormImgOk(false)}/>{!formImgOk&&<small className="img-warn">This image URL failed to load — the fallback will be used.</small>}</div>
             <label>Category<select data-testid="menu-category-input" value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>
             <button data-testid="save-menu-button" className="primary wide" disabled={busy}>{busy?"Saving...":<>Save item <Plus size={17}/></>}</button>
           </form>
           <div className="admin-table">{items.map(x=><div data-testid={`owner-menu-row-${x.id}`} className="admin-row owner-row" key={x.id}>
-            <img src={x.image_url} onError={e=>e.currentTarget.src=imgFallback}/>
+            <img key={x.image_url} src={x.image_url} alt={x.name} onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=imgFallback}}/>
             <div><b>{x.name}</b><small>{x.category} · ₹{x.price}</small></div>
             <span className={x.is_available?"status-pill live":"status-pill off"}>{x.is_available?"Available":"Off"}</span>
             <div className="row-actions">
               <button data-testid={`toggle-menu-${x.id}`} title={x.is_available?"Mark unavailable":"Mark available"} onClick={()=>toggle(x)}>{x.is_available?"Disable":"Enable"}</button>
-              <button data-testid={`edit-menu-${x.id}`} title="Edit item" onClick={()=>setEditing({...x})}><Edit3 size={14}/></button>
+              <button data-testid={`edit-menu-${x.id}`} title="Edit item" onClick={()=>openEdit(x)}><Edit3 size={14}/></button>
               <button data-testid={`delete-menu-${x.id}`} title="Delete item" className="danger" onClick={()=>del(x)}><Trash2 size={14}/></button>
             </div>
           </div>)}</div>
@@ -168,7 +182,8 @@ function Owner({user,setUser}){
           <label>Name<input data-testid="edit-name-input" required value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/></label>
           <label>Description<input data-testid="edit-description-input" value={editing.description||""} onChange={e=>setEditing({...editing,description:e.target.value})}/></label>
           <label>Price (₹)<input data-testid="edit-price-input" type="number" min="1" step="1" required value={editing.price} onChange={e=>setEditing({...editing,price:e.target.value})}/></label>
-          <label>Image URL<input data-testid="edit-image-input" value={editing.image_url||""} onChange={e=>setEditing({...editing,image_url:e.target.value})}/></label>
+          <label>Image URL<input data-testid="edit-image-input" value={editing.image_url||""} onChange={e=>{setEditing({...editing,image_url:e.target.value});setEditImgOk(true)}} placeholder="https://..."/></label>
+          <div className="img-preview" data-testid="edit-image-preview"><img key={editing.image_url} src={editing.image_url||imgFallback} alt="preview" onLoad={()=>setEditImgOk(true)} onError={()=>setEditImgOk(false)}/>{!editImgOk&&<small className="img-warn">This image URL failed to load — the fallback will be used.</small>}</div>
           <label>Category<select data-testid="edit-category-input" value={editing.category} onChange={e=>setEditing({...editing,category:e.target.value})}>{CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>
           <label className="row-check"><input data-testid="edit-available-input" type="checkbox" checked={!!editing.is_available} onChange={e=>setEditing({...editing,is_available:e.target.checked})}/> Available on menu</label>
           <button data-testid="save-edit-button" className="primary wide" disabled={busy}>{busy?"Saving...":<>Save changes <CheckCircle2 size={16}/></>}</button>
