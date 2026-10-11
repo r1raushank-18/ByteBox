@@ -54,6 +54,7 @@ async def startup():
     await db.menu_items.create_index("id", unique=True)
     await db.orders.create_index("token_number", unique=True)
     await db.login_attempts.create_index("identifier", unique=True)
+    await db.menu_items.delete_many({"food_type": {"$ne": "Veg"}})
     email, password = os.environ["ADMIN_EMAIL"], os.environ["ADMIN_PASSWORD"]
     existing = await db.users.find_one({"email": email})
     if not existing:
@@ -89,7 +90,7 @@ async def logout(response: Response): response.delete_cookie("access_token"); re
 async def me(user=Depends(current_user)): return {k:v for k,v in user.items() if k != "password_hash"}
 
 @api.get("/menu")
-async def menu(): return [clean(x) async for x in db.menu_items.find({}, {"_id":0}).sort("name",1)]
+async def menu(): return [clean(x) async for x in db.menu_items.find({"food_type":"Veg"}, {"_id":0}).sort("name",1)]
 @api.get("/orders/{order_id}")
 async def order(order_id: str):
     item = await db.orders.find_one({"id":order_id}, {"_id":0})
@@ -99,7 +100,7 @@ async def order(order_id: str):
 async def create_order(data: CheckoutInput):
     if data.payment_method != "Cash at Counter" or not data.items: raise HTTPException(400, "Choose items and Cash at Counter")
     ids = [x.menu_item_id for x in data.items]
-    docs = await db.menu_items.find({"id":{"$in":ids},"is_available":True},{"_id":0}).to_list(100)
+    docs = await db.menu_items.find({"id":{"$in":ids},"is_available":True,"food_type":"Veg"},{"_id":0}).to_list(100)
     by_id = {x["id"]:x for x in docs}
     if len(by_id) != len(set(ids)): raise HTTPException(400,"One or more items are unavailable")
     lines=[]
@@ -126,10 +127,10 @@ async def summary(user=Depends(admin)):
 async def admin_menu(user=Depends(admin)): return [clean(x) async for x in db.menu_items.find({}, {"_id":0}).sort("name",1)]
 @api.post("/admin/menu")
 async def add_menu(data:MenuInput,user=Depends(admin)):
-    doc={"id":str(uuid.uuid4()),**data.model_dump(),"created_at":now()}; await db.menu_items.insert_one(doc); return clean(doc)
+    doc={"id":str(uuid.uuid4()),**data.model_dump(),"food_type":"Veg","created_at":now()}; await db.menu_items.insert_one(doc); return clean(doc)
 @api.put("/admin/menu/{item_id}")
 async def edit_menu(item_id:str,data:MenuInput,user=Depends(admin)):
-    await db.menu_items.update_one({"id":item_id},{"$set":data.model_dump()}); return await db.menu_items.find_one({"id":item_id},{"_id":0})
+    payload=data.model_dump(); payload["food_type"]="Veg"; await db.menu_items.update_one({"id":item_id},{"$set":payload}); return await db.menu_items.find_one({"id":item_id},{"_id":0})
 @api.delete("/admin/menu/{item_id}")
 async def delete_menu(item_id:str,user=Depends(admin)):
     await db.menu_items.delete_one({"id":item_id}); return {"ok":True}
