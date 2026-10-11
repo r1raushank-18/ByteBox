@@ -4,3 +4,65 @@
 
 /* BYTE BOX project theme: the customer experience is dark too, with orange and green food signals. */
 .app-shell{background:#111214;color:#f5f2ed}.app-shell .topbar{background:#17181b;border-color:#2b2d31}.app-shell .logo{color:#fff}.app-shell .topbar nav,.app-shell .topbar>a{color:#a9a7a1}.app-shell .menu-main,.app-shell .checkout-page,.app-shell .admin-page,.app-shell .about-page{background:#111214}.app-shell .intro-copy,.app-shell .muted,.app-shell .product-info>p:not(.product-category),.app-shell .about-grid p{color:#aaa}.app-shell .menu-tools{border-color:#2b2d31}.app-shell .search-box,.app-shell .product,.app-shell .order-lines,.app-shell .checkout-form,.app-shell .ticket,.app-shell .metric,.app-shell .admin-table{background:#1a1b1f;border-color:#2b2d31;color:#f5f2ed}.app-shell .search-box input,.app-shell .checkout-form input,.app-shell .checkout-form select{background:#111214;color:#f5f2ed;border-color:#3a3b40}.app-shell .chip,.app-shell .type-toggle button,.app-shell .qty button{background:#1a1b1f;border-color:#3a3b40;color:#bbb}.app-shell .chip.active{background:#f5f2ed;color:#111214;border-color:#f5f2ed}.app-shell .section-heading,.app-shell .section-heading h2,.app-shell .checkout-layout h2,.app-shell .about-grid h2{color:#f5f2ed}.app-shell .section-heading{border-color:#2b2d31}.app-shell .cart-line,.app-shell .track-items div,.app-shell .track-total,.app-shell .admin-row{border-color:#2b2d31}.app-shell .cart-line small,.app-shell .section-heading>span,.app-shell .checkout-layout h2 span,.app-shell .admin-row small{color:#929092}.app-shell .about-grid{border-color:#2b2d31}.app-shell .payment-choice{background:#241b14;border-color:#875027}.app-shell .payment-choice small{color:#d5a47c}.app-shell .empty{color:#aaa}.veg-only-label,.fixed-veg-filter{display:inline-flex;align-items:center;gap:6px;color:#68d391;background:#123322;border:1px solid #246a43;border-radius:20px;padding:8px 11px;font:11px 'DM Mono';margin-top:16px}.fixed-veg-filter{margin-top:0}.demo-credentials{display:grid;gap:4px;background:#1a241e;border:1px solid #28553a;border-radius:8px;color:#b9e3c7;padding:12px;font:10px 'DM Mono';margin:18px 0}.demo-credentials b{color:#74df97;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px}.veg{background:#e7f8ed;color:#177a43;font-weight:700}.app-shell .veg{background:#d6f7e1;color:#126b3a}.product:hover{box-shadow:0 12px 30px #0008}
+/* Owner portal additions */
+.ghost-btn,.ghost-btn-light{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:7px;font-size:11px;text-decoration:none;border:1px solid #3a3a44;color:inherit}
+.ghost-btn-light{border-color:var(--line);color:var(--ink);background:#fff}
+.app-shell .ghost-btn-light{background:#1a1b1f;border-color:#2b2d31;color:#f5f2ed}
+.login-foot{display:flex;justify-content:space-between;margin-top:22px}
+.login-foot a{color:#999;font-size:11px;text-decoration:none}
+.eyebrow.orange{color:var(--orange)}
+.owner-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:30px 0 25px}
+.owner-tab{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;padding:12px 18px;font-size:12px;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px}
+.owner-tab.active{color:var(--ink);border-bottom-color:var(--orange)}
+.app-shell .owner-tab{color:#9a9892}
+.app-shell .owner-tab.active{color:#f5f2ed}
+.app-shell .owner-tabs{border-color:#2b2d31}
+.owner-panel{animation:fadeIn .2s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sales-tools{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:18px 0 20px;flex-wrap:wrap}
+.sales-tools .search-box{max-width:360px;flex:1;min-width:220px}
+.sales-table{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.app-shell .sales-table{background:#1a1b1f;border-color:#2b2d31}
+.sales-row{display:grid;grid-template-columns:90px 1.1fr 2fr 90px 130px 130px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-size:12px}
+.app-shell .sales-row{border-color:#2b2d31}
+.sales-row:last-child{border-bottom:0}
+.sales-head{background:#faf9f7;color:#999;font:10px 'DM Mono';letter-spacing:1.2px;text-transform:uppercase}
+.app-shell .sales-head{background:#15161a;color:#8a8880}
+.sales-items{color:#555;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-shell .sales-items{color:#b2b0a9}
+.sales-row small{color:#999;font:10px 'DM Mono'}
+.status-pill.pending{background:#fff4e2;color:#b47016}
+.app-shell .status-pill.live{background:#143426;color:#58d08a}
+.app-shell .status-pill.off{background:#2a2a2f;color:#9a9892}
+.app-shell .status-pill.pending{background:#3a2a0f;color:#f5a623}
+.popular-block{margin-top:35px}
+.popular-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.popular-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px}
+.app-shell .popular-item{background:#1a1b1f;border-color:#2b2d31}
+.popular-item b{display:block;font-size:13px}
+.popular-item span{font:11px 'DM Mono';color:#999;margin-top:5px;display:block}
+.owner-row{grid-template-columns:45px 1fr auto auto}
+.row-actions{display:flex;gap:6px}
+.row-actions button{display:inline-flex;align-items:center;gap:4px;background:#f5f3ef;color:var(--ink);border-radius:6px;padding:7px 10px;font-size:10px;font-weight:600}
+.app-shell .row-actions button{background:#2a2b2f;color:#f5f2ed}
+.row-actions button.danger{background:#fff0ed;color:#b3372a}
+.app-shell .row-actions button.danger{background:#3a1d17;color:#f29b8b}
+.row-check{display:flex!important;align-items:center;gap:8px;font-size:12px!important;color:var(--ink)!important}
+.app-shell .row-check{color:#f5f2ed!important}
+.row-check input{width:auto!important;margin-top:0!important}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:50;padding:20px;backdrop-filter:blur(4px)}
+.modal{max-width:460px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 20px}
+.modal-head h2{margin:0}
+.icon-btn{background:transparent;border:1px solid var(--line);width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#999}
+.app-shell .icon-btn{border-color:#3a3b40;color:#aaa}
+@media(max-width:800px){
+  .owner-tabs{overflow-x:auto}
+  .sales-row{grid-template-columns:70px 1fr auto;row-gap:4px}
+  .sales-row>:nth-child(3),.sales-row>:nth-child(6),.sales-head>:nth-child(3),.sales-head>:nth-child(6){display:none}
+  .popular-grid{grid-template-columns:repeat(2,1fr)}
+  .owner-row{grid-template-columns:40px 1fr auto;row-gap:6px}
+  .owner-row .status-pill{grid-column:2}
+  .owner-row .row-actions{grid-column:1/-1;justify-content:flex-end}
+  .sales-tools{flex-direction:column;align-items:stretch}
+}

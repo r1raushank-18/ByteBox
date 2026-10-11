@@ -55,14 +55,24 @@ async def startup():
     await db.orders.create_index("token_number", unique=True)
     await db.login_attempts.create_index("identifier", unique=True)
     await db.menu_items.delete_many({"food_type": {"$ne": "Veg"}})
-    staff_id, password = os.environ["ADMIN_EMAIL"].lower().strip(), os.environ["ADMIN_PASSWORD"]
-    # Remove any legacy admin accounts that don't match the configured staff ID
-    await db.users.delete_many({"role": "admin", "email": {"$ne": staff_id}})
-    existing = await db.users.find_one({"email": staff_id})
-    if not existing:
-        await db.users.insert_one({"id": str(uuid.uuid4()), "email": staff_id, "password_hash": hash_password(password), "name": "BYTE BOX Admin", "role": "admin", "created_at": now()})
-    elif not verify_password(password, existing["password_hash"]):
-        await db.users.update_one({"email": staff_id}, {"$set": {"password_hash": hash_password(password)}})
+    accounts = [
+        (os.environ["STAFF_ID"].lower().strip(), os.environ["STAFF_PASSWORD"], "staff", "BYTE BOX Staff"),
+        (os.environ["OWNER_ID"].lower().strip(), os.environ["OWNER_PASSWORD"], "admin", "BYTE BOX Owner"),
+    ]
+    valid_ids = [a[0] for a in accounts]
+    # Remove any legacy accounts that no longer match the configured IDs
+    await db.users.delete_many({"email": {"$nin": valid_ids}})
+    for staff_id, password, role, name in accounts:
+        existing = await db.users.find_one({"email": staff_id})
+        if not existing:
+            await db.users.insert_one({"id": str(uuid.uuid4()), "email": staff_id, "password_hash": hash_password(password), "name": name, "role": role, "created_at": now()})
+            continue
+        update = {}
+        if existing.get("role") != role: update["role"] = role
+        if existing.get("name") != name: update["name"] = name
+        if not verify_password(password, existing["password_hash"]): update["password_hash"] = hash_password(password)
+        if update:
+            await db.users.update_one({"email": staff_id}, {"$set": update})
     if await db.menu_items.count_documents({}) == 0:
         items = [
             ("Hot Tea","Strong masala chai","Beverages",20,"beverage_item","Veg"),("Cold Coffee","Chilled coffee with a creamy finish","Beverages",70,"beverage_item","Veg"),("Samosa","Crisp pastry, spiced potato filling","Snacks & Fast Food",25,"snacks_item","Veg"),("Veg Sandwich","Toasted bread with fresh vegetables","Snacks & Fast Food",65,"burger_item","Veg"),("Paneer Patties","Flaky pastry with spiced paneer","Snacks & Fast Food",45,"snacks_item","Veg"),("Veg Burger","Loaded campus classic with fries","Snacks & Fast Food",90,"burger_item","Veg"),("French Fries","Golden, salted and crunchy","Snacks & Fast Food",60,"snacks_item","Veg"),("Maggi","Hot noodles with masala seasoning","Meals & Combos",55,"snacks_item","Veg"),("Masala Dosa","Crisp dosa with potato masala","Meals & Combos",90,"snacks_item","Veg"),("Veg Thali","A complete hearty campus meal","Meals & Combos",140,"burger_item","Veg"),("Chicken Sandwich","Grilled chicken and fresh greens","Meals & Combos",120,"burger_item","Non-Veg"),("Brownie","Rich chocolate square","Desserts",55,"burger_item","Veg")]
