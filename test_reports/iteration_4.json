@@ -1,0 +1,26 @@
+{
+  "summary": "Iteration 4 regression + feature verification for BYTE BOX (image-update bug, date-filtered sales history, CSV export). Backend: 25/25 pytest tests pass (13 existing + 12 new covering date filter default/explicit/all/invalid, summary count matches today, export auth 401/403, CSV filename+header+content, menu edit image_url persistence). Frontend Playwright E2E: owner login OK; Sales history default heading 'Today's orders' and data-testid='sales-count' matches metric 'Orders today' (14=14); date picker filters to 'Orders on 2024-01-01' and shows Jump-to-today chip; Download CSV triggers download of bytebox-orders-2026-10-11.csv with the exact 10-column header; add-image-preview + edit-image-preview show live preview as URL is typed; after saving a new image_url, (a) owner row <img>, (b) GET /api/menu, and (c) customer menu card at `/` all show the new URL — the perceived 'image not updating' bug is fixed. Role separation regression: anonymous /staff -> /staff/login, staff visiting /owner -> /staff.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_orders_date_export.py",
+    "/app/test_reports/pytest/pytest_results_iteration4.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Date filter uses lexicographic prefix match on ISO string created_at ($gte day, $lt day+'~'). Works because '~' > digits in ASCII, but is clever/fragile — a comment on server.py already explains it; preferred long-term fix is to store created_at as BSON datetime and query with real date ranges.",
+    "GET /api/admin/orders caps at 500 rows and /export at 5000. For a canteen MVP this is fine, but for 'date=all' with heavy history the export silently truncates — consider streaming or paginating.",
+    "PUT/DELETE /api/admin/menu/{id} still do not return 404 for missing items (noted in previous iteration — not addressed).",
+    "App.js remains a single ~220-line file with heavy one-liners; splitting Owner into its own module would help future maintenance, but not a bug.",
+    "download() builds the export URL and relies on the browser including the httpOnly cookie — works for same-site, but if FRONTEND_URL ever differs from the API host (true cross-site), SameSite=lax cookie would not be sent on a programmatic anchor click. Not an issue in current deployment, but worth noting."
+  ],
+  "updated_files": ["/app/backend/tests/test_orders_date_export.py"],
+  "success_rate": {"backend": "100% (25/25)", "frontend": "100% (all targeted flows)"},
+  "test_credentials": "Staff: 9110927412 / bytebox123. Owner: 2222222222 / bytebox123.",
+  "seed_data_creation": "Tests create TEST_IMG_* and TEST_EXPORT_* throwaway items/orders; menu items are deleted in-test, orders remain (expected for sales history).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "backend_test.py (auth/CRUD/E2E) and new test_orders_date_export.py (date filtering + CSV + image URL persistence) together give 25 tests; run via: pytest /app/backend/tests/ -v --junitxml=/app/test_reports/pytest/pytest_results_iteration{n}.xml. If brute-force test triggers 429 for others, run: mongosh test_database --eval 'db.login_attempts.deleteMany({})'. The image-update fix in App.js relies on `key={x.image_url}` on the owner row <img> so React remounts the node when the URL changes — don't remove that key.",
+  "rca of the issue": "User's original 'image not updating after editing URL' bug: React was reusing the same <img> DOM node when image_url changed, so Chrome kept displaying the cached old src despite state updating. Fix in App.js adds `key={x.image_url}` which forces React to unmount the old <img> and mount a fresh one every time the URL changes. Verified visually via Playwright: after Save changes, owner row src, /api/menu response, and the customer menu card all reflect the new URL."
+}
