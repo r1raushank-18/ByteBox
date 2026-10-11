@@ -53,9 +53,13 @@ async def startup():
     await db.users.create_index("email", unique=True)
     await db.menu_items.create_index("id", unique=True)
     await db.orders.create_index("token_number", unique=True)
+    await db.login_attempts.create_index("identifier", unique=True)
     email, password = os.environ["ADMIN_EMAIL"], os.environ["ADMIN_PASSWORD"]
     existing = await db.users.find_one({"email": email})
-    if not existing: await db.users.insert_one({"id": str(uuid.uuid4()), "email": email, "password_hash": hash_password(password), "name": "BYTE BOX Admin", "role": "admin", "created_at": now()})
+    if not existing:
+        await db.users.insert_one({"id": str(uuid.uuid4()), "email": email, "password_hash": hash_password(password), "name": "BYTE BOX Admin", "role": "admin", "created_at": now()})
+    elif not verify_password(password, existing["password_hash"]):
+        await db.users.update_one({"email": email}, {"$set": {"password_hash": hash_password(password)}})
     if await db.menu_items.count_documents({}) == 0:
         items = [
             ("Hot Tea","Strong masala chai","Beverages",20,"beverage_item","Veg"),("Cold Coffee","Chilled coffee with a creamy finish","Beverages",70,"beverage_item","Veg"),("Samosa","Crisp pastry, spiced potato filling","Snacks & Fast Food",25,"snacks_item","Veg"),("Veg Sandwich","Toasted bread with fresh vegetables","Snacks & Fast Food",65,"burger_item","Veg"),("Paneer Patties","Flaky pastry with spiced paneer","Snacks & Fast Food",45,"snacks_item","Veg"),("Veg Burger","Loaded campus classic with fries","Snacks & Fast Food",90,"burger_item","Veg"),("French Fries","Golden, salted and crunchy","Snacks & Fast Food",60,"snacks_item","Veg"),("Maggi","Hot noodles with masala seasoning","Meals & Combos",55,"snacks_item","Veg"),("Masala Dosa","Crisp dosa with potato masala","Meals & Combos",90,"snacks_item","Veg"),("Veg Thali","A complete hearty campus meal","Meals & Combos",140,"burger_item","Veg"),("Chicken Sandwich","Grilled chicken and fresh greens","Meals & Combos",120,"burger_item","Non-Veg"),("Brownie","Rich chocolate square","Desserts",55,"burger_item","Veg")]
@@ -63,9 +67,20 @@ async def startup():
         await db.menu_items.insert_many([{"id":str(uuid.uuid4()),"name":n,"description":d,"category":c,"price":p,"image_url":urls[img],"food_type":f,"is_available":True,"created_at":now()} for n,d,c,p,img,f in items])
 
 @api.post("/auth/login")
-async def login(data: LoginInput, response: Response):
+async def login(data: LoginInput, response: Response, request: Request):
+    # Key by normalized account email so proxy address changes cannot bypass lockout.
+    identifier = data.email.lower().strip()
+    attempt = await db.login_attempts.find_one({"identifier": identifier}, {"_id": 0})
+    if attempt and attempt.get("locked_until", "") > now():
+        raise HTTPException(429, "Too many attempts. Try again in 15 minutes.")
     user = await db.users.find_one({"email": data.email.lower().strip()})
-    if not user or not verify_password(data.password, user["password_hash"]): raise HTTPException(401, "Invalid email or password")
+    if not user or not verify_password(data.password, user["password_hash"]):
+        failures = (attempt.get("failures", 0) if attempt else 0) + 1
+        update = {"identifier": identifier, "failures": failures, "updated_at": now()}
+        if failures >= 5: update["locked_until"] = (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat()
+        await db.login_attempts.update_one({"identifier": identifier}, {"$set": update}, upsert=True)
+        raise HTTPException(401, "Invalid email or password")
+    await db.login_attempts.delete_one({"identifier": identifier})
     response.set_cookie("access_token", token_for(user), httponly=True, samesite="lax", max_age=28800, secure=False)
     return {"id":user["id"],"email":user["email"],"name":user["name"],"role":user["role"]}
 @api.post("/auth/logout")
@@ -90,7 +105,7 @@ async def create_order(data: CheckoutInput):
     lines=[]
     for x in data.items:
         item=by_id[x.menu_item_id]; lines.append({"menu_item_id":item["id"],"item_name_snapshot":item["name"],"unit_price":item["price"],"quantity":x.quantity,"line_total":round(item["price"]*x.quantity,2)})
-    subtotal=round(sum(x["line_total"] for x in lines),2); seq=await db.counters.find_one_and_update({"id":"token"},{"$inc":{"value":1}},{"upsert":True,"return_document":ReturnDocument.AFTER}); number=seq["value"]
+    subtotal=round(sum(x["line_total"] for x in lines),2); seq=await db.counters.find_one_and_update({"id":"token"},{"$inc":{"value":1}},upsert=True,return_document=ReturnDocument.AFTER); number=seq["value"]
     doc={"id":str(uuid.uuid4()),"token_number":f"B-{100+number}","customer_name":data.customer_name,"customer_reference":data.customer_reference,"status":"Preparing","payment_method":"Cash at Counter","subtotal":subtotal,"total_amount":subtotal,"items":lines,"created_at":now(),"updated_at":now()}
     await db.orders.insert_one(doc); return clean(doc)
 @api.get("/staff/orders")
