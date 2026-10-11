@@ -1,0 +1,44 @@
+{
+  "app_name": "BYTE BOX - Smart Canteen Token Management System",
+  "archetype": "ORGANIC & EARTHY / INDUSTRIAL MODERN",
+  "typography": {
+    "heading": "Plus Jakarta Sans, sans-serif",
+    "body": "Inter, sans-serif",
+    "mono": "JetBrains Mono, monospace"
+  },
+  "colors": {
+    "primary": "#FF6B00",
+    "primary_hover": "#E56000",
+    "accent": "#FF9F43",
+    "background_light": "#FAFAFA",
+    "surface_light": "#FFFFFF",
+    "text_dark": "#111111",
+    "text_muted": "#666666",
+    "staff_bg": "#121214",
+    "staff_surface": "#1E1E24",
+    "preparing": "#F39C12",
+    "ready": "#2ECC71",
+    "border_light": "#E5E7EB",
+    "border_dark": "#2D2D38"
+  },
+  "visual_enhancers": {
+    "border_radius": "rounded-2xl",
+    "shadows": "shadow-[0_10px_30px_rgba(0,0,0,0.06)]",
+    "glassmorphism": "backdrop-blur-xl bg-white/80 border border-white/20"
+  },
+  "component_path": "/app/frontend/src/components",
+  "image_urls": {
+    "burger_item": "https://images.unsplash.com/photo-1596649299486-4cdea56fd59d?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "beverage_item": "https://images.unsplash.com/photo-1553787499-6f9133860278?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "snacks_item": "https://images.unsplash.com/photo-1601050690597-df0568f70950?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "canteen_hero": "https://images.unsplash.com/photo-1590742309630-e9f9b66da3f7?crop=entropy&cs=srgb&fm=jpg&q=85"
+  },
+  "instructions_to_main_agent": "Build full stack BYTE BOX canteen token system. Customer light UI with white cards, black typography, orange accents, Veg/Non-Veg indicators. Staff dark charcoal UI with Preparing and Ready for Pickup boards. Secure JWT authentication with pre-seeded staff/admin credentials. Cash at counter payment with simulated UPI option. Fully reactive token tracking and admin dashboard with menu/order management.",
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Always include data-testid on interactive elements",
+    "Never use full transparent background without blur",
+    "Use generous spacing (p-6, p-8, gap-6)",
+    "Use sonner for toasts",
+    "Ensure responsive mobile-first design"
+  ]
+}
