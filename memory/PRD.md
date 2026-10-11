@@ -26,6 +26,8 @@ Customer menu, search and category/food-type filters, persistent cart, server-si
 - Built dark staff board with live counts, refresh, active order cards and status action buttons.
 - Built admin dashboard metrics, menu availability controls, and add-menu flow.
 - Added README, auth testing notes, credentials handoff, and mobile/desktop styling.
+- Updated customer experience to dark charcoal theme, removed Non-Veg products from the database/API/order validation, forced admin-created items to Veg, and added prominent Veg-only labels and product badges.
+- Added project demo credentials directly to the staff login screen for the faculty demonstration.
 
 ## Prioritized backlog
 ### P0
