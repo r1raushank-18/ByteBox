@@ -1,0 +1,6 @@
+{
+  "appId": "com.bytebox.canteen",
+  "appName": "BYTE BOX",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

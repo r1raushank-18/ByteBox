@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b00">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>BYTE BOX — Smart Canteen Token System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#111214;--hd:#17181b;--sf:#1a1b1f;--sf2:#28282f;--ln:#2b2d31;--tx:#f5f2ed;--mu:#a9a7a1;--or:#ff6b00;--gr:#2ecc71;--am:#f5a623;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{background:var(--bg)}body{margin:0;color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px}a{color:inherit;text-decoration:none}
+.mono,.eyebrow,small,th{font-family:'DM Mono',ui-monospace,monospace}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 5vw;background:var(--hd);border-bottom:1px solid var(--ln)}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:15px;letter-spacing:-.4px}.logo b{background:var(--or);width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:20px;transform:rotate(-5deg)}.logo small{display:block;font-size:8px;letter-spacing:1.4px;color:#888;font-weight:400}
+nav{display:flex;gap:20px;font-size:13px;color:var(--mu);flex-wrap:wrap;align-items:center}nav a:hover{color:#fff}
+.cartb{background:#f5f2ed;color:#111;padding:10px 14px;border-radius:9px;font-weight:700;font-size:12px}.cartb i{background:var(--or);color:#fff;border-radius:50%;padding:2px 7px;font-style:normal;margin-left:6px}
+main{max-width:1200px;margin:auto;padding:40px 5vw 70px}
+.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--am);margin:0 0 14px;text-transform:uppercase}
+h1{font-size:clamp(34px,5.5vw,64px);line-height:1.04;letter-spacing:-2.5px;margin:0 0 18px;font-weight:700}h1 em{color:var(--or);font-style:normal}h2{margin:0;letter-spacing:-.5px}
+.mu{color:var(--mu);font-size:14px;line-height:1.7}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:10px 0 50px}@media(max-width:800px){.hero{grid-template-columns:1fr}}
+.himg{position:relative;height:340px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#3a2410,#1a1b1f 70%)}.himg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.himg svg{position:absolute;right:-20px;bottom:-30px;width:70%;opacity:.9}
+.himg span{position:absolute;left:24px;bottom:22px;font:11px/1.7 'DM Mono',monospace;letter-spacing:1px;color:#fff;text-shadow:0 1px 6px #000}.himg strong{color:#ffbd88}
+.vtag{display:inline-flex;gap:6px;align-items:center;color:#68d391;background:#123322;border:1px solid #246a43;border-radius:20px;padding:7px 12px;font:11px 'DM Mono',monospace;margin-top:6px}
+.tools{padding:22px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input,select{background:var(--bg);color:var(--tx);border:1px solid #3a3b40;border-radius:10px;padding:13px;width:100%;outline-color:var(--or)}
+.tools input{max-width:320px}.chip{background:var(--sf);color:#bbb;border:1px solid #3a3b40;padding:9px 14px;border-radius:20px;font-size:12px}.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.sh{display:flex;justify-content:space-between;align-items:end;padding:44px 0 22px}.sh span{font:11px 'DM Mono',monospace;color:#888}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #0008}
+.pic{height:170px;position:relative;overflow:hidden;background:linear-gradient(135deg,#2e1d0f,#1d1a17)}.pic img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.pic svg{position:absolute;inset:0;margin:auto;width:78%;height:100%}
+.vb{position:absolute;top:12px;left:12px;background:#d6f7e1;color:#126b3a;padding:5px 9px;border-radius:6px;font:700 10px 'DM Mono',monospace;z-index:2}
+.ci{padding:16px}.ci small{color:#999;font-size:10px;letter-spacing:.8px;text-transform:uppercase}.ci h3{margin:7px 0 6px;font-size:16px}.ci p{font-size:12px;color:var(--mu);margin:0 0 14px;min-height:32px;line-height:1.4}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.add{background:#3a2410;color:var(--or);padding:9px 12px;font-weight:700;font-size:12px}.add:disabled{color:#777;background:#2a2b2f;cursor:not-allowed}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:24px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:1.3fr .8fr;gap:30px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.line{display:grid;grid-template-columns:56px 1fr auto auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln);font-size:13px}.line:last-child{border-bottom:0}
+.th{width:56px;height:56px;border-radius:10px;overflow:hidden;background:#2e1d0f;position:relative}.th svg,.th img{width:100%;height:100%;object-fit:cover}
+.q{display:flex;gap:10px;align-items:center}.q button{width:27px;height:27px;background:var(--bg);color:var(--tx);border:1px solid #3a3b40}
+.btn{background:var(--or);color:#fff;padding:14px 18px;font-weight:700;width:100%;margin-top:14px;font-size:13px}.btn:hover{background:#e56000}.btn.s{width:auto;padding:8px 11px;font-size:11px;margin:0;background:transparent;border:1px solid #575760}
+label{display:block;font-size:12px;color:var(--mu);margin:16px 0 0}label input,label select{margin-top:7px}
+.pay{border:1px solid #875027;background:#241b14;border-radius:10px;padding:14px;margin:22px 0;font-size:13px}.pay small{display:block;color:#d5a47c;margin-top:5px}
+.err{background:#3a1d17;color:#f29b8b;padding:11px;border-radius:8px;font-size:12px;margin-top:12px}
+.tk{text-align:center;max-width:560px;margin:20px auto;padding:42px 34px}.tok{font:500 84px 'DM Mono',monospace;color:var(--or);letter-spacing:-6px;margin:8px 0}
+.pill{display:inline-block;padding:6px 12px;border-radius:20px;font-size:12px;background:#3a2a0f;color:var(--am)}.pill.r{background:#143426;color:#58d08a}.pill.c{background:#2a2a2f;color:#999}.pill.x{background:#3a1d17;color:#f29b8b}
+.steps{display:flex;gap:8px;margin:34px 0}.st{flex:1;font-size:11px;color:#777;border-top:3px solid #333;padding-top:9px}.st.d{color:var(--or);border-color:var(--or)}
+.tkl{text-align:left;border-top:1px solid var(--ln);margin-top:10px}.tkl div{display:flex;justify-content:space-between;padding:10px 0;font-size:13px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.col{background:var(--sf);border:1px solid #29292f;border-radius:15px;padding:20px;min-height:320px}.col h3{display:flex;justify-content:space-between;margin:0 0 14px;font-size:15px}.col h3 b{border-radius:50%;padding:4px 9px;font:12px 'DM Mono',monospace}
+.col.p h3{color:var(--am)}.col.p h3 b{background:#493616}.col.r h3{color:var(--gr)}.col.r h3 b{background:#173f2a}
+.bc{background:var(--sf2);border-radius:10px;padding:16px;margin:12px 0;font-size:12px}.bc strong{font:500 22px 'DM Mono',monospace;color:var(--am)}.col.r .bc strong{color:var(--gr)}.bc .mono{color:#999;font-size:11px}
+.empty{text-align:center;color:#888;padding:70px 10px;font-size:14px}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:30px 0}.mets div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:18px}.mets span{font-size:11px;color:#999}.mets b{display:block;font:500 26px 'DM Mono',monospace;margin-top:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin:30px 0 24px}.tabs button{background:none;color:#888;padding:12px 18px;border-radius:0;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs .on{color:var(--tx);border-color:var(--or)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}th{color:#8a8880;text-align:left;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:400}td,th{padding:12px 8px;border-bottom:1px solid var(--ln)}
+.lg{max-width:440px;margin:30px auto}.lg h1{font-size:38px;letter-spacing:-1.5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gr);color:#04301a;padding:13px 20px;border-radius:10px;font-weight:700;font-size:13px;z-index:9}
+footer{border-top:1px solid var(--ln);padding:26px 5vw;text-align:center;font:11px 'DM Mono',monospace;color:#777}
+</style></head><body>
+<header><a class="logo" href="#/"><b>B</b><span>BYTE BOX<small>GNIOT CANTEEN</small></span></a><nav id="nav"></nav></header>
+<main id="app"></main><div id="toast"></div><footer>BYTE BOX · Smart Canteen Token System · GNIOT Campus</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),MEM={};
+const U={burger:"photo-1596649299486-4cdea56fd59d",bev:"photo-1553787499-6f9133860278",snack:"photo-1601050690597-df0568f70950",hero:"photo-1590742309630-e9f9b66da3f7"};
+const src=k=>`https://images.unsplash.com/${U[k]}?crop=entropy&cs=srgb&fm=jpg&q=80&w=700`;
+const ART={cup:c=>`<path d="M62 52h76l-8 78q-1 12-14 12H84q-13 0-14-12z" fill="#fff" opacity=".92"/><path d="M68 70h64l-4 52H72z" fill="${c}"/><path d="M138 66q30 2 24 28t-30 24" fill="none" stroke="#fff" stroke-width="9"/><path d="M85 40q-8-12 0-20M105 40q-8-12 0-20" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>`,
+tri:c=>`<ellipse cx="100" cy="132" rx="70" ry="10" fill="#0004"/><path d="M100 36L162 126H38z" fill="${c}"/><path d="M100 54L148 122H52z" fill="#fff3" /><circle cx="86" cy="104" r="5" fill="#0003"/><circle cx="108" cy="92" r="4" fill="#0003"/><circle cx="116" cy="112" r="5" fill="#0003"/>`,
+burger:c=>`<path d="M40 82q0-42 60-42t60 42z" fill="${c}"/><rect x="36" y="86" width="128" height="10" rx="5" fill="#4caf50"/><rect x="40" y="96" width="120" height="14" rx="6" fill="#5b3a29"/><rect x="36" y="110" width="128" height="8" rx="4" fill="#ffc83d"/><path d="M40 120h120q0 24-60 24t-60-24z" fill="${c}"/><circle cx="76" cy="64" r="3" fill="#fff8"/><circle cx="104" cy="56" r="3" fill="#fff8"/><circle cx="128" cy="66" r="3" fill="#fff8"/>`,
+fries:c=>`<g fill="#ffd54a">${[52,70,88,106,124].map((x,i)=>`<rect x="${x}" y="${34+i%2*8}" width="14" height="90" rx="4"/>`).join("")}</g><path d="M44 96h112l-12 54H56z" fill="${c}"/>`,
+bowl:c=>`<path d="M30 92h140q0 52-70 52t-70-52z" fill="#fff" opacity=".92"/><path d="M40 92q60-50 120 0z" fill="${c}"/><circle cx="76" cy="80" r="7" fill="#ffd54a"/><circle cx="104" cy="70" r="6" fill="#4caf50"/><circle cx="128" cy="82" r="7" fill="#e57373"/>`,
+roll:c=>`<ellipse cx="100" cy="132" rx="76" ry="10" fill="#0004"/><path d="M26 112q10-62 120-70l20 28q-20 60-140 42z" fill="${c}"/><path d="M52 104q50-44 100-40" stroke="#fff4" stroke-width="5" fill="none"/>`,
+sq:c=>`<rect x="46" y="62" width="108" height="76" rx="8" fill="${c}"/><rect x="46" y="62" width="108" height="20" rx="8" fill="#fff3"/><circle cx="76" cy="104" r="5" fill="#0004"/><circle cx="112" cy="112" r="6" fill="#0004"/><circle cx="136" cy="98" r="4" fill="#0004"/>`};
+const art=(k,c)=>`<svg viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg">${ART[k](c)}</svg>`;
+const fb=(el)=>{el.remove()};
+const M=[["Hot Tea","Strong masala chai","Beverages",20,"bev","cup","#b7692b"],["Cold Coffee","Chilled coffee with a creamy finish","Beverages",70,"bev","cup","#8d5a3b"],["Samosa","Crisp pastry with spiced potato filling","Snacks & Fast Food",25,"snack","tri","#d99b3f"],["Veg Sandwich","Toasted bread with fresh vegetables","Snacks & Fast Food",65,"burger","burger","#e0b062"],["Paneer Patties","Flaky pastry with spiced paneer","Snacks & Fast Food",45,"snack","tri","#c98a3a"],["Veg Burger","Loaded campus classic with fries","Snacks & Fast Food",90,"burger","burger","#e5a24a"],["French Fries","Golden, salted and crunchy","Snacks & Fast Food",60,"snack","fries","#d9412f"],["Maggi","Hot noodles with masala seasoning","Meals & Combos",55,"snack","bowl","#e8a33d"],["Masala Dosa","Crisp dosa with potato masala","Meals & Combos",90,"snack","roll","#d9a054"],["Veg Thali","A complete hearty campus meal","Meals & Combos",140,"burger","bowl","#cf6a32"],["Brownie","Rich chocolate square","Desserts",55,"burger","sq","#5a3325"]].map((x,i)=>({id:"m"+i,name:x[0],desc:x[1],cat:x[2],price:x[3],ph:x[4],kind:x[5],col:x[6],on:true}));
+const DB={get(k,d){try{const v=localStorage.getItem("bb_"+k);if(v)return JSON.parse(v)}catch(e){}return MEM[k]!==undefined?MEM[k]:d},set(k,v){MEM[k]=v;try{localStorage.setItem("bb_"+k,JSON.stringify(v))}catch(e){}}};
+/*B*/const BAKED=null,BAKED_V=0,BAKED_PAY=null;/*E*/
+if(BAKED&&DB.get("seedv",0)!==BAKED_V){DB.set("menu",BAKED);if(BAKED_PAY)DB.set("pay",BAKED_PAY);DB.set("seedv",BAKED_V)}
+const menu=()=>DB.get("menu",M),orders=()=>DB.get("orders",[]),cart=()=>DB.get("cart",{}),user=()=>DB.get("user",null);
+let cat="All",q="",tab="sales",day="",notified={};
+const inr=n=>"₹"+n,today=()=>new Date().toISOString().slice(0,10),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{$("#toast").innerHTML=`<div class="toast">${m}</div>`;setTimeout(()=>$("#toast").innerHTML="",2800)};
+const pic=m=>m.img?`<img src="${esc(m.img)}" alt="${esc(m.name)}">`:`${art(m.kind||"sq",m.col||"#c98a3a")}<img src="${src(m.ph||"burger")}" alt="${esc(m.name)}" onerror="fb(this)" loading="lazy">`;
+const PAY=()=>DB.get("pay",{upi:"",name:"BYTE BOX"});
+const upiLink=o=>{const P=PAY();return "upi://pay?pa="+encodeURIComponent(P.upi)+"&pn="+encodeURIComponent(P.name||"BYTE BOX")+"&am="+o.total+"&cu=INR&tn="+encodeURIComponent("BYTE BOX "+o.token)};
+const payTxt=o=>!o.pay||o.pay=="Cash"?"Cash at counter":o.ps=="Paid"?"UPI · paid":o.ps=="Submitted"?"UPI · screenshot uploaded":"UPI · awaiting payment";
+function drawQR(){const el=$("#qr");if(!el||!window.QRCode)return;el.innerHTML="";el.style.display="block";new QRCode(el,{text:el.dataset.t,width:160,height:160})}
+function shrink(f){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no();r.onload=()=>{const i=new Image();i.onerror=()=>no();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.6))};i.src=r.result};r.readAsDataURL(f)})}
+async function subShot(id){const f=$("#shot").files[0],er=m=>{$("#er").innerHTML='<div class="err">'+m+'</div>'};if(!f)return er("Please upload your payment screenshot.");if(!/^image\//.test(f.type))return er("The file must be an image.");let d;try{d=await shrink(f)}catch(e){return er("Could not read this image. Please try another screenshot.")}const os=orders(),o=os.find(x=>x.id==id);if(o){o.shot=d;o.ps="Submitted";DB.set("orders",os)}route()}
+function viewShot(id){const o=orders().find(x=>x.id==id);if(!o||!o.shot)return;const v=document.createElement("div");v.style.cssText="position:fixed;inset:0;background:#000d;z-index:99;display:grid;place-items:center;padding:20px;cursor:pointer";v.innerHTML='<img src="'+o.shot+'" style="max-width:100%;max-height:100%;border-radius:10px" alt="Payment screenshot">';v.onclick=()=>v.remove();document.body.appendChild(v)}
+function confirmPay(id){const os=orders(),o=os.find(x=>x.id==id);if(o){o.ps="Paid";DB.set("orders",os)}toast("Payment confirmed");route()}
+function savePay(){const u=$("#pu").value.trim(),n=$("#pn").value.trim()||"BYTE BOX";if(u&&!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(u)){$("#er").innerHTML='<div class="err">Enter a valid UPI ID, for example canteen@bank.</div>';return}DB.set("pay",{upi:u,name:n});toast("Payment settings saved");route()}
+function payBody(){const P=PAY();return `<div class="box" style="max-width:520px"><h2>Online payment (UPI)</h2><p class="mu" style="font-size:12px">Customers pay this UPI ID by scanning a QR code or opening their UPI app. Staff confirm each payment using the customer's transaction ID before the order is prepared. Leave the UPI ID empty to turn online payment off.</p><label>UPI ID<input id="pu" value="${esc(P.upi)}" placeholder="canteen@bank" autocomplete="off"></label><label>Payee name<input id="pn" value="${esc(P.name)}"></label><div id="er"></div><button class="btn" onclick="savePay()">Save payment settings</button></div>`}
+function payCard(o){if(o.pay!="UPI"||o.status=="Cancelled")return "";
+if(o.ps=="Paid")return `<div class="pay" style="text-align:left"><b>Payment received</b><small>UPI payment confirmed by the counter</small></div>`;
+const P=PAY(),l=upiLink(o);
+return `<div class="pay" style="text-align:left"><b>Pay ${inr(o.total)} with UPI</b><small>Payee: ${esc(P.name||"BYTE BOX")} (${esc(P.upi||"")})</small><a class="btn" style="display:block;text-align:center" href="${esc(l)}">Open UPI app</a><div id="qr" data-t="${esc(l)}" style="display:none;background:#fff;padding:10px;border-radius:10px;width:max-content;margin:14px auto 0"></div>
+${o.ps=="Submitted"?`<small style="margin-top:12px">Screenshot submitted. Waiting for the counter to confirm.</small>`:`<label>Upload payment screenshot<input id="shot" type="file" accept="image/*"></label><div id="er"></div><button class="btn" onclick="subShot('${o.id}')">Submit screenshot</button>`}</div>`}
+function nav(){const n=Object.values(cart()).reduce((a,b)=>a+b,0),u=user();
+$("#nav").innerHTML=`<a href="#/">Menu</a><a href="#/my">My Orders</a><a href="#/staff">Staff</a><a href="#/owner">Owner</a>${u?`<a href="#" onclick="DB.set('user',null);location.hash='#/';route();return false">Log out</a>`:""}<a class="cartb" href="#/checkout">Cart<i>${n}</i></a>`}
+const addC=id=>{const c=cart();c[id]=(c[id]||0)+1;DB.set("cart",c);toast("Added to cart");nav()};
+const chg=(id,d)=>{const c=cart();c[id]=(c[id]||0)+d;if(c[id]<=0)delete c[id];DB.set("cart",c);route()};
+function viewMenu(){const cats=["All",...new Set(menu().map(m=>m.cat))],list=menu().filter(m=>(cat=="All"||m.cat==cat)&&m.name.toLowerCase().includes(q.toLowerCase()));
+return `<div class="hero"><div><p class="eyebrow">GNIOT Campus Canteen</p><h1>Order ahead.<br>Skip the <em>queue.</em></h1><p class="mu" style="max-width:460px">Pick your food, get a token number and collect it hot from the counter when it is ready. Pay with cash at pickup.</p><span class="vtag">● 100% Vegetarian Menu</span></div>
+<div class="himg">${art("burger","#e5a24a")}<img src="${src("hero")}" alt="Campus canteen" onerror="fb(this)"><span>TOKEN-BASED PICKUP<br><strong>Live order tracking</strong></span></div></div>
+<div class="tools"><input id="s" placeholder="Search the menu..." value="${esc(q)}" oninput="q=this.value;route(1)">${cats.map(c=>`<button class="chip ${c==cat?"on":""}" data-c="${esc(c)}" onclick="cat=this.dataset.c;route()">${esc(c)}</button>`).join("")}</div>
+<div class="sh"><h2>Today's Menu</h2><span>${list.length} ITEMS</span></div>
+<div class="grid">${list.map(m=>`<div class="card"><div class="pic"><span class="vb">VEG</span>${pic(m)}</div><div class="ci"><small>${esc(m.cat)}</small><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><div class="row"><b style="font-size:17px">${inr(m.price)}</b><button class="add" ${m.on?"":"disabled"} onclick="addC('${m.id}')">${m.on?"+ Add":"Unavailable"}</button></div></div></div>`).join("")||'<p class="mu">No items match your search.</p>'}</div>`}
+function viewCheckout(){const c=cart(),mm=menu(),L=Object.keys(c).map(i=>({m:mm.find(x=>x.id==i),n:c[i]})).filter(x=>x.m);
+if(!L.length)return `<div class="box empty"><h2 style="color:#fff">Your cart is empty</h2><p>Add something tasty from the menu.</p><a href="#/" style="color:var(--or)">Browse the menu →</a></div>`;
+const t=L.reduce((a,x)=>a+x.m.price*x.n,0);
+return `<p class="eyebrow">Checkout</p><h1>Review your <em>order</em></h1><div class="two"><div class="box">${L.map(x=>`<div class="line"><div class="th">${pic(x.m)}</div><span><b>${esc(x.m.name)}</b><br><small class="mu">${inr(x.m.price)} each</small></span><span class="q"><button onclick="chg('${x.m.id}',-1)">−</button>${x.n}<button onclick="chg('${x.m.id}',1)">+</button></span><b>${inr(x.m.price*x.n)}</b></div>`).join("")}</div>
+<div class="box"><h2>Your details</h2><label>Full name<input id="nm" placeholder="Enter your name"></label><label>Roll number or reference (optional)<input id="rf"></label>
+<div class="pay"><b>Payment method</b><label style="display:flex;gap:10px;align-items:center;color:var(--tx);font-size:13px"><input type="radio" name="pm" value="Cash" checked style="width:auto;padding:0"> Cash at counter</label><label style="display:flex;gap:10px;align-items:center;color:var(--tx);font-size:13px"><input type="radio" name="pm" value="UPI" style="width:auto;padding:0" ${PAY().upi?"":"disabled"}> Pay online with UPI${PAY().upi?"":" (not available yet)"}</label></div>
+<div class="row"><span class="mu">Total</span><b style="color:var(--or);font-size:22px">${inr(t)}</b></div><div id="er"></div><button class="btn" onclick="place()">Place Order →</button></div></div>`}
+function place(){const nm=$("#nm").value.trim();if(nm.length<2){$("#er").innerHTML='<div class="err">Please enter your name (at least 2 characters).</div>';return}
+const c=cart(),mm=menu(),items=Object.keys(c).map(i=>{const m=mm.find(x=>x.id==i);return m&&m.on?{name:m.name,price:m.price,qty:c[i]}:null}).filter(Boolean);
+if(!items.length){$("#er").innerHTML='<div class="err">These items are no longer available.</div>';return}
+const os=orders(),n=DB.get("seq",0)+1;DB.set("seq",n);
+const o={id:"o"+Date.now(),token:"B-"+(100+n),name:nm,ref:$("#rf").value,status:"Preparing",pay:(document.querySelector("input[name=pm]:checked")||{value:"Cash"}).value,ps:"Unpaid",items,total:items.reduce((a,x)=>a+x.price*x.qty,0),at:new Date().toISOString()};
+os.push(o);DB.set("orders",os);DB.set("cart",{});const mine=DB.get("mine",[]);mine.push(o.id);DB.set("mine",mine);location.hash="#/order/"+o.id}
+const FLOW=["Preparing","Ready for Pickup","Completed"];
+const pill=s=>`<span class="pill ${s=="Ready for Pickup"?"r":s=="Completed"?"c":s=="Cancelled"?"x":""}">${s}</span>`;
+function viewTrack(id){const o=orders().find(x=>x.id==id);if(!o)return `<div class="box empty">Order not found.</div>`;const i=FLOW.indexOf(o.status);
+return `<div class="box tk"><small class="mu">YOUR TOKEN</small><div class="tok">${o.token}</div>${pill(o.status)}${o.status=="Cancelled"?"":`<div class="steps">${FLOW.map((s,k)=>`<div class="st ${k<=i?"d":""}">${s}</div>`).join("")}</div>`}
+${payCard(o)}<div class="tkl">${o.items.map(x=>`<div><span>${x.qty} × ${esc(x.name)}</span><b>${inr(x.price*x.qty)}</b></div>`).join("")}<div style="border-top:1px solid var(--ln);margin-top:6px"><b>Total · ${o.pay=="UPI"?"UPI":"Cash at counter"}</b><b style="color:var(--or)">${inr(o.total)}</b></div></div>
+<p class="mu" style="font-size:12px">Status updates automatically every 5 seconds.</p></div>`}
+function viewMy(){const ids=DB.get("mine",[]),os=orders().filter(o=>ids.includes(o.id)).reverse();
+os.forEach(o=>{if(o.status=="Ready for Pickup"&&!notified[o.id]){notified[o.id]=1;toast("Token "+o.token+" is ready for pickup!")}});
+return `<p class="eyebrow">Order history</p><h1>My <em>orders</em></h1>${os.map(o=>`<a href="#/order/${o.id}" class="box row" style="display:flex"><span><b style="font:500 22px 'DM Mono',monospace;color:var(--or)">${o.token}</b><br><small class="mu">${o.items.map(x=>x.qty+" × "+esc(x.name)).join(", ")}</small></span>${pill(o.status)}</a>`).join("")||'<div class="box empty">You have not placed any orders yet.</div>'}`}
+const CR=()=>DB.get("creds",{staff:{id:"1111111111",pw:"bytebox123"},admin:{id:"2222222222",pw:"bytebox123"}}),RKEY="BYTEBOX-RESET";let rmode=false;
+const setR=v=>{rmode=v;route()};
+function login(role){const t=role=="admin"?"Owner":"Staff";
+if(rmode)return `<div class="box lg"><p class="eyebrow">${t} account recovery</p><h1>Reset <em>credentials</em></h1><p class="mu">${role=="admin"?"Enter the owner recovery key, then choose a new ID and password.":"Authorize with the owner ID and password, then choose a new staff ID and password."}</p>
+<label>${role=="admin"?"Recovery key":"Owner ID"}<input id="r1" autocomplete="off"></label>${role=="admin"?"":'<label>Owner password<input id="r2" type="password" autocomplete="off"></label>'}
+<label>New ${t} ID (10 digits)<input id="r3" inputmode="numeric" maxlength="10" autocomplete="off"></label><label>New password (min 8 characters)<input id="r4" type="password" autocomplete="new-password"></label><label>Confirm new password<input id="r5" type="password" autocomplete="new-password" onkeydown="if(event.key=='Enter')doReset('${role}')"></label><div id="er"></div>
+<button class="btn" onclick="doReset('${role}')">Reset credentials</button><button class="btn s" style="width:100%;margin-top:12px;padding:12px" onclick="setR(false)">Back to sign in</button></div>`;
+return `<div class="box lg"><p class="eyebrow">${t} access</p><h1>${t} <em>login</em></h1><p class="mu">Sign in to continue.</p><label>${t} ID<input id="em" inputmode="numeric" autocomplete="username"></label><label>Password<input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin('${role}')"></label><div id="er"></div><button class="btn" onclick="doLogin('${role}')">Sign In</button><button class="btn s" style="width:100%;margin-top:12px;padding:12px" onclick="setR(true)">Forgot ID or password?</button></div>`}
+function doLogin(role){const e=$("#em").value.trim(),p=$("#pw").value,c=CR(),ow=e==c.admin.id&&p==c.admin.pw,st=e==c.staff.id&&p==c.staff.pw;
+if(!((role=="admin"&&ow)||(role=="staff"&&(st||ow)))){$("#er").innerHTML='<div class="err">Incorrect ID or password.</div>';return}
+DB.set("user",{id:e,role:ow?"admin":"staff"});route()}
+function doReset(role){const c=CR(),v=i=>{const x=$("#"+i);return x?x.value:""},er=m=>{$("#er").innerHTML='<div class="err">'+m+'</div>'};
+if(role=="admin"){if(v("r1").trim()!==RKEY)return er("Invalid recovery key.")}else if(v("r1").trim()!==c.admin.id||v("r2")!==c.admin.pw)return er("Owner ID or password is incorrect.");
+const nid=v("r3").trim(),np=v("r4"),other=role=="admin"?c.staff.id:c.admin.id;
+if(!/^\d{10}$/.test(nid))return er("The new ID must be exactly 10 digits.");
+if(nid===other)return er("This ID is already used by the other portal.");
+if(np.length<8)return er("The password must be at least 8 characters.");
+if(np!==v("r5"))return er("The passwords do not match.");
+c[role]={id:nid,pw:np};DB.set("creds",c);DB.set("user",null);rmode=false;toast("Credentials updated. Please sign in.");route()}
+function setSt(id,s){const os=orders(),o=os.find(x=>x.id==id);if(o){o.status=s;if(s=="Completed"||s=="Cancelled")delete o.shot;DB.set("orders",os)}route()}
+function viewStaff(){const act=orders().filter(o=>o.status=="Preparing"||o.status=="Ready for Pickup"),
+col=(s,cl,nx,lb)=>{const L=act.filter(o=>o.status==s);return `<div class="col ${cl}"><h3>${s}<b>${L.length}</b></h3>${L.map(o=>`<div class="bc"><div class="row"><strong>${o.token}</strong><span class="mono">${esc(o.name)}</span></div>${o.items.map(x=>`<div class="row" style="margin-top:10px"><span>${esc(x.name)}</span><b>× ${x.qty}</b></div>`).join("")}${o.shot?`<img src="${o.shot}" alt="Payment screenshot" onclick="viewShot('${o.id}')" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:12px;cursor:pointer">`:""}<div class="mono" style="margin-top:12px;color:#bbb">${payTxt(o)}</div><div class="row" style="margin-top:12px;border-top:1px solid #3a3a42;padding-top:12px"><button class="btn s" onclick="setSt('${o.id}','Cancelled')">Cancel</button>${o.pay=="UPI"&&o.ps!="Paid"?`<button class="btn s" ${o.ps=="Submitted"?"":"disabled"} onclick="confirmPay('${o.id}')">Confirm payment</button>`:`<button class="btn s" onclick="setSt('${o.id}','${nx}')">${lb} →</button>`}</div></div>`).join("")||`<div class="empty">${s=="Preparing"?"Kitchen is clear":"Nothing waiting"}</div>`}</div>`};
+return `<p class="eyebrow">Live counter board</p><h1>Service, at a <em>glance.</em></h1><small class="mu"><span style="color:var(--gr)">●</span> Updating every 5 seconds</small><div class="cols">${col("Preparing","p","Ready for Pickup","Mark Ready")}${col("Ready for Pickup","r","Completed","Complete")}</div>`}
+function viewOwner(){const os=orders(),d=day||today(),f=day==="all"?os:os.filter(o=>o.at.slice(0,10)==d),ok=f.filter(o=>o.status!="Cancelled");
+const mets=[["Total orders",f.length],["Active",f.filter(o=>o.status=="Preparing"||o.status=="Ready for Pickup").length],["Completed",f.filter(o=>o.status=="Completed").length],["Cancelled",f.filter(o=>o.status=="Cancelled").length],["Order value",inr(ok.reduce((a,o)=>a+o.total,0))]];let b;
+if(tab=="sales")b=`<div class="tools" style="border:0;padding:0 0 18px"><input type="date" style="max-width:200px" value="${day==="all"?"":d}" onchange="day=this.value;route()"><button class="chip" onclick="day='all';route()">All time</button><button class="chip" onclick="csv()">Export CSV</button></div><div class="box scroll"><table><tr><th>Token</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Time</th></tr>${[...f].reverse().map(o=>`<tr><td><b>${o.token}</b></td><td>${esc(o.name)}</td><td>${o.items.map(x=>x.qty+" × "+esc(x.name)).join(", ")}</td><td>${inr(o.total)}</td><td>${payTxt(o)}${o.shot?` <a href="#" onclick="viewShot('${o.id}');return false" style="color:var(--or)">View</a>`:""}</td><td>${pill(o.status)}</td><td>${new Date(o.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td></tr>`).join("")||'<tr><td colspan="7" class="mu">No orders for this date.</td></tr>'}</table></div>`;
+else if(tab=="pay")b=payBody();else b=`<div class="two"><div class="box">${menu().map(m=>`<div class="line" style="grid-template-columns:56px 1fr auto"><div class="th">${pic(m)}</div><span><b>${esc(m.name)}</b><br><small class="mu">${esc(m.cat)} · ${inr(m.price)}</small></span><span class="q"><button class="btn s" style="width:auto;height:auto" onclick="tg('${m.id}')">${m.on?"Available":"Hidden"}</button><button class="btn s" style="width:auto;height:auto" onclick="del('${m.id}')">Delete</button></span></div>`).join("")}</div>
+<div class="box"><h2>Add menu item</h2><p class="mu" style="font-size:12px;margin:8px 0 0">Menu and payment settings are stored in this browser only. To make them appear on every device, download the updated file below and publish that file.</p><button class="btn" style="background:#f5f2ed;color:#111;margin-bottom:6px" onclick="bake()">Download updated file</button><label>Name<input id="an"></label><label>Description<input id="ad"></label><label>Category<select id="ac"><option>Beverages</option><option>Snacks & Fast Food</option><option>Meals & Combos</option><option>Desserts</option></select></label><label>Price (₹)<input id="ap" type="number" min="1"></label><label>Image URL (optional)<input id="ai" placeholder="https://..."></label><div id="er"></div><button class="btn" onclick="addM()">Add Veg Item</button></div></div>`;
+return `<p class="eyebrow">Owner console</p><h1>Business <em>overview</em></h1><div class="mets">${mets.map(m=>`<div><span>${m[0]}</span><b>${m[1]}</b></div>`).join("")}</div><div class="tabs"><button class="${tab=="sales"?"on":""}" onclick="tab='sales';route()">Sales History</button><button class="${tab=="menu"?"on":""}" onclick="tab='menu';route()">Menu Management</button><button class="${tab=="pay"?"on":""}" onclick="tab='pay';route()">Payments</button></div>${b}`}
+const tg=id=>{const m=menu(),x=m.find(i=>i.id==id);x.on=!x.on;DB.set("menu",m);route()},del=id=>{DB.set("menu",menu().filter(i=>i.id!=id));route()};
+function addM(){const n=$("#an").value.trim(),p=+$("#ap").value;if(!n||!(p>0)){$("#er").innerHTML='<div class="err">Enter a name and a valid price.</div>';return}
+const m=menu();m.push({id:"m"+Date.now(),name:n,desc:$("#ad").value,cat:$("#ac").value,price:p,img:$("#ai").value.trim(),kind:"bowl",col:"#c98a3a",on:true});DB.set("menu",m);toast("Menu item added");route()}
+async function saveFile(name,blob){if(window.claude&&claude.use){try{const d=await claude.use("downloads");if(d){await d.save({filename:name,data:blob});return}}catch(e){if(e&&e.code=="declined")return}}
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function csv(){const r=[["Token","Customer","Items","Total","Payment","Status","Time"],...orders().map(o=>[o.token,o.name,o.items.map(x=>x.qty+"x "+x.name).join("; "),o.total,payTxt(o),o.status,o.at])];
+saveFile("bytebox-orders.csv",new Blob([r.map(x=>x.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"}))}
+function bake(){const j=JSON.stringify(menu()).replace(/</g,"\\u003c"),src="<!DOCTYPE html>\n"+document.documentElement.outerHTML,
+out=src.replace(/\/\*B\*\/[\s\S]*?\/\*E\*\//,()=>"/*B*/const BAKED="+j+",BAKED_V="+Date.now()+",BAKED_PAY="+JSON.stringify(PAY()).replace(/</g,"\\u003c")+";/*E*/");
+saveFile("bytebox-prototype.html",new Blob([out],{type:"text/html"}));toast("Updated file ready")}
+function route(keep){nav();const h=location.hash||"#/",a=$("#app"),fo=keep&&document.activeElement&&document.activeElement.id=="s";let v;
+if(h.startsWith("#/order/"))v=viewTrack(h.slice(8));else if(h=="#/checkout")v=viewCheckout();else if(h=="#/my")v=viewMy();
+else if(h=="#/staff")v=user()?viewStaff():login("staff");else if(h=="#/owner")v=user()&&user().role=="admin"?viewOwner():login("admin");else v=viewMenu();
+a.innerHTML=v;drawQR();if(fo){const s=$("#s");s.focus();s.setSelectionRange(q.length,q.length)}}
+addEventListener("hashchange",()=>{rmode=false;window.scrollTo(0,0);route()});
+const idle=()=>{const t=document.activeElement&&document.activeElement.tagName;return t!="INPUT"&&t!="SELECT"&&!($("#shot")&&$("#shot").files.length)};
+setInterval(()=>{const h=location.hash;if(idle()&&(h.startsWith("#/order")||h=="#/my"||(user()&&(h=="#/staff"||h=="#/owner"))))route()},5000);
+addEventListener("storage",()=>{if(idle())route()});route();
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script></body></html>
